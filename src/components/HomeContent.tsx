@@ -7,9 +7,10 @@ import CheckoutSection from "./CheckoutSection";
 import FaqSection from "./FaqSection";
 import TravelTubeSection from "./TravelTubeSection";
 import Footer from "./Footer";
+import SchemaOrg from "./SchemaOrg";
 
 export default function HomeContent() {
-  return <><main><HeroSection /><SystemExplainer /><PenSystemBanner />
+  return <><SchemaOrg /><main><HeroSection /><SystemExplainer /><PenSystemBanner />
     <TravelTubeSection /><DiscountSection /><ProductsSection />
     <CheckoutSection /><FaqSection /></main><Footer /></>;
 }

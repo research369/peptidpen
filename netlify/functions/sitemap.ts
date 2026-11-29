@@ -1,33 +1,8 @@
 import type { Handler } from "@netlify/functions";
+import { sitemapXml } from "../../src/lib/seo";
 
-const SITE_URL = "https://peptidpen.de";
-
-export const handler: Handler = async () => {
-
-  const pages = [
-    { path: "/", priority: "1.0", changefreq: "weekly" },
-    { path: "/datenschutz", priority: "0.3", changefreq: "yearly" },
-    { path: "/agb", priority: "0.3", changefreq: "yearly" },
-    { path: "/impressum", priority: "0.3", changefreq: "yearly" },
-  ];
-
-  const urls = pages.map(({ path, priority, changefreq }) => `  <url>
-    <loc>${SITE_URL}${path}</loc>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
-  </url>`);
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.join("\n")}
-</urlset>`;
-
-  return {
-    statusCode: 200,
-    headers: {
-      "Content-Type": "application/xml",
-      "Cache-Control": "public, max-age=3600",
-    },
-    body: xml,
-  };
+/** Never advertise indexable preview URLs, even on the stable staging alias. */
+export const handler: Handler = async (event) => {
+  const production=event.headers.host?.toLowerCase()==="peptidpen.de" && process.env.PEPTIDPEN_PREVIEW!=="true" && !["deploy-preview","branch-deploy"].includes(process.env.CONTEXT??"");
+  return {statusCode:200,headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=3600",...(!production?{"X-Robots-Tag":"noindex, nofollow"}:{})},body:production?sitemapXml():'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>'};
 };

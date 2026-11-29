@@ -86,7 +86,7 @@ export default function Datenschutz() {
             </p>
             <ul className="mt-3 list-disc list-inside space-y-1 text-sm">
               <li>Speicherung der Altersverifikations-Bestätigung (localStorage: <code className="bg-gray-100 px-1 rounded">peptidpen_age_confirmed</code>)</li>
-              <li>Speicherung der vorgemerkten Produkte und Mengen, ohne Kontaktdaten oder Preise (localStorage: <code>peptidpen_preview_cart_v1</code>)</li>
+              <li>Speicherung der vorgemerkten Produktreferenzen und Mengen, ohne Kontaktdaten oder Preise (localStorage: <code>peptidpen_wawi_selection_v2</code>)</li>
             </ul>
             <p className="mt-3">
               Es werden keine Tracking-Cookies, Marketing-Cookies oder Cookies von

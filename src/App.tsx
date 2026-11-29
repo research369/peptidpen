@@ -3,12 +3,13 @@ import HomeContent from "./components/HomeContent";
 import StickyCtaBar from "./components/StickyCtaBar";
 import AgeGateModal from "./components/AgeGateModal";
 import WhatsAppFloat from "./components/WhatsAppFloat";
-import SchemaOrg from "./components/SchemaOrg";
+import EnglishHome from "./components/EnglishHome";
 import CookieBanner from "./components/CookieBanner";
 import Datenschutz from "./pages/Datenschutz";
 import AGB from "./pages/AGB";
 import Impressum from "./pages/Impressum";
 import Checkout from "./pages/Checkout";
+import EnglishLegal from "./pages/EnglishLegal";
 
 function usePathname(): string {
   const [pathname, setPathname] = useState(() => window.location.pathname);
@@ -53,16 +54,18 @@ export default function App() {
     return <><AGB /><WhatsAppFloat /></>;
   }
   if (pathname === "/impressum") return <Impressum />;
-  if (pathname === "/checkout") return <Checkout />;
+  if (pathname === "/en/imprint") return <EnglishLegal page="imprint" />;
+  if (pathname === "/en/privacy") return <EnglishLegal page="privacy" />;
+  if (pathname === "/en/terms") return <EnglishLegal page="terms" />;
+  if (pathname === "/checkout" || pathname === "/en/checkout") return <Checkout english={pathname.startsWith("/en")} />;
 
   return (
     <>
-      <SchemaOrg />
       {storageError && <div role="alert" className="fixed top-0 left-0 right-0 z-[10000] bg-amber-100 text-slate-900 p-4">Dein Browser konnte die Auswahl nicht speichern. Bitte erlaube den lokalen Website-Speicher, bevor du weiter auswählst.</div>}
-      {!ageConfirmed && <AgeGateModal onConfirm={handleAgeConfirm} />}
-      {showStickyBar && <StickyCtaBar />}
+      {!ageConfirmed && <AgeGateModal english={pathname === "/en"} onConfirm={handleAgeConfirm} />}
+      {showStickyBar && pathname !== "/en" && <StickyCtaBar />}
 
-      <HomeContent />
+      {pathname === "/en" ? <EnglishHome /> : <HomeContent />}
       <WhatsAppFloat />
       <CookieBanner />
     </>

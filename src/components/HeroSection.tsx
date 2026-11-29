@@ -2,6 +2,7 @@ import { useProducts } from "../hooks/useProducts";
 import PenSelectionLink from "./PenSelectionLink";
 import CartLink from "./CartLink";
 import { useState } from "react";
+import LanguageSwitch from "./LanguageSwitch";
 
 const PEN_IMAGES = [
   "https://www.369research.eu/products/peptidpen-case-1.png",
@@ -18,7 +19,7 @@ export default function HeroSection() {
     <section className="staging-hero">
       <div className="staging-grid" aria-hidden="true" />
       <header className="staging-header">
-        <div className="container mx-auto px-4 h-20 flex items-center justify-between gap-5">
+        <div className="container mx-auto px-4 min-h-20 py-3 flex flex-wrap items-center justify-between gap-3">
           <a href="/" aria-label="369 Research Peptidpen Startseite">
             <img src="/assets/369-research-logo.png" alt="369 Research" className="h-12 md:h-14 w-auto" />
           </a>
@@ -27,7 +28,7 @@ export default function HeroSection() {
             <a href="#rabatte">RABATTE</a>
             <a href="#produkte">PATRONEN</a>
           </nav>
-          <CartLink />
+          <div className="flex items-center gap-4"><LanguageSwitch /><CartLink /></div>
         </div>
       </header>
 

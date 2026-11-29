@@ -48,8 +48,9 @@ export function getPenBuyUrl(): string {
   return withAttribution(PEN_BUY_URL);
 }
 
-export function getCheckoutUrl(): string {
-  return withAttribution("/checkout");
+export function getCheckoutUrl(english?:boolean): string {
+  const en=english ?? (typeof window !== "undefined" && window.location.pathname.startsWith("/en"));
+  return withAttribution(en ? "/en/checkout" : "/checkout");
 }
 
 /** Gibt die vollständige Produkt-URL im Hauptshop zurück */

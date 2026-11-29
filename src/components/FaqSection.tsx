@@ -1,31 +1,7 @@
 import { useState } from "react";
+import { faqContent } from "../lib/seo";
 
-export const faqs = [
-  {
-    q: "Was ist eine 369 Plug&Play Patrone?",
-    a: "Die 369 Plug&Play Patrone enthält Pulver und BAC-Wasser in zwei getrennten Kammern. Ein Klick verbindet beide Inhalte direkt in der Glaspatrone.",
-  },
-  {
-    q: "Wie wird die Patrone aktiviert?",
-    a: "Durch einen Klick wird die Verbindung zwischen den Kammern geöffnet. Das BAC-Wasser gelangt zum Forschungsprodukt und beides wird direkt in der Patrone vermischt.",
-  },
-  {
-    q: "Was enthält das Peptid-Pen Set?",
-    a: "Den wiederverwendbaren 369 Peptid-Pen, das Case und drei Pen-Nadeln. Die 369 Plug&Play Patrone wählst du separat aus.",
-  },
-  {
-    q: "Kann ich den Pen wiederverwenden?",
-    a: "Ja. Du behältst den 369 Peptid-Pen und wechselst die 369 Plug&Play Patrone.",
-  },
-  {
-    q: "Gelten die Mengenrabatte auch für Patronen?",
-    a: "15 % ab 5 Stück, 20 % ab 10 Stück, 25 % ab 20 Stück und 35 % ab 40 Stück.",
-  },
-  {
-    q: "Wie funktionieren Bestellung und Banküberweisung?",
-    a: "Du bestellst bei 369 Research. Bei Banküberweisung erhältst du im Bestellablauf die Bankverbindung und den Verwendungszweck.",
-  },
-];
+export const faqs = faqContent.de;
 
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -46,7 +22,7 @@ export default function FaqSection() {
               >
                 <span>{faq.q}</span><b>{openIndex === index ? "−" : "+"}</b>
               </button>
-              {openIndex === index && <p>{faq.a}</p>}
+              <p hidden={openIndex !== index}>{faq.a}</p>
             </div>
           ))}
         </div>
