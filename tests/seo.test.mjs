@@ -9,6 +9,7 @@ test('every indexable route has a unique canonical and reciprocal language pair'
   assert.equal(new Set(pageDefinitions.map(p=>p.path)).size,pageDefinitions.length);
   for(const p of pageDefinitions) {
     assert.match(pageUrl(p.path),/^https:\/\/peptidpen\.de\//);
+    assert(pageUrl(p.path).endsWith('/'));
     const variants=alternatePages(p.pair);
     assert.deepEqual(variants.map(v=>v.lang).sort(),['de','en']);
     for(const variant of variants)assert(alternatePages(variant.pair).some(v=>v.path===p.path));

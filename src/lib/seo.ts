@@ -12,7 +12,8 @@ export const pageDefinitions = [
   {path:"en/privacy",lang:"en",title:"Privacy notice | 369 Research",description:"Information about personal data processing on peptidpen.de.",index:true,pair:"privacy"},
   {path:"en/terms",lang:"en",title:"Ordering information | 369 Research",description:"Information about the preview and future ordering at 369 Research.",index:true,pair:"terms"},
 ] as const;
-export const pageUrl=(path:string)=>`${SITE}/${path}${path==="en"?"/":""}`;
+// Netlify Pretty URLs serve directory index pages with a trailing slash.
+export const pageUrl=(path:string)=>`${SITE}/${path}${path?"/":""}`;
 export function alternatePages(pair:string) { return pageDefinitions.filter(p=>p.pair===pair); }
 export const faqContent = {
   de:[

@@ -66,7 +66,7 @@ export default function App() {
       {showStickyBar && pathname !== "/en" && <StickyCtaBar />}
 
       {pathname === "/en" ? <EnglishHome /> : <HomeContent />}
-      <WhatsAppFloat />
+      <WhatsAppFloat english={pathname.startsWith("/en")} />
       <CookieBanner />
     </>
   );
