@@ -30,7 +30,7 @@ export default function StickyCtaBar() {
             <PenSelectionLink
                 className="hidden sm:flex btn-gold text-sm py-2 px-4 whitespace-nowrap"
               >
-                PEN · {penProduct?.price ?? 49} €
+                PEN{penProduct ? ` · ${penProduct.price} €` : ""}
               </PenSelectionLink>
             <button
               onClick={() => setDismissed(true)}

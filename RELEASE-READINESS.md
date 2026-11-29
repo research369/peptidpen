@@ -1,4 +1,33 @@
-# Peptidpen release gates — 25 November 2026
+# Peptidpen release gates — 29 November 2026
+
+## Binding owner correction, 29 November
+
+- WaWi is the only source of article references, names, variants, prices and stock.
+- Only explicitly marked Plug&Play cartridges and the `forscherpen` are selected.
+- The live public `article.shopArticle` response confirms Pen with Case: EUR 49.
+- Do not ask the owner to fill prices or recreate WaWi records from an editorial list.
+- The public `article.shopProducts` response currently contains 76 product families,
+  no explicit Plug&Play cartridge category and no public cartridge-form field.
+  This is a public-feed observation, NOT evidence that internal WaWi articles do
+  not exist. The frontend fails closed to an empty cartridge list, never to vials.
+- Current articles schema has category/categories but no article-level isPlugPlay
+  field. The similarly named order-line flag is legacy preparation/shipping data,
+  NOT permission to publish a cartridge or add a surcharge.
+- The checked frontend accepts only the explicit Plug&Play Patrone(n) category,
+  including typographic variants. A different internal marker must be exposed
+  explicitly by the public catalog before use; no name/description heuristics.
+- Existing mainshop checkout contract is reused: `order.create`,
+  `order.checkoutStatus`, source `shop`, store `369research`, payment `SEPA`.
+  No second order/payment/stock backend. The adapter is prepared and unit-tested,
+  but the UI remains disabled until catalogue and release gates are verified.
+- No 49-EUR browser fallback. Cached selections store references/quantities only;
+  names and unit prices are resolved from the current public catalogue.
+- The old v1 editorial preview cart is not migrated to real articles by name.
+  That would create unverified SKU associations. Historic preview fixture data
+  is no longer imported by any storefront component.
+
+The older list below documents the earlier audit; any statement that requires a
+manual price CSV or a second checkout profile is superseded by this correction.
 
 Production stays unchanged. PR #2 remains draft until preview review and commercial readiness.
 
@@ -19,11 +48,11 @@ Production stays unchanged. PR #2 remains draft until preview review and commerc
 
 ## Gates, not implementation claims
 
-1. Complete `catalog-readiness.csv` with real cartridge article IDs/SKUs/shopProductIds,
-   sale prices, stock, strengths and approved specifications. It is a preparation
-   table, not an import file and never changes WaWi by itself.
-2. Confirm Cartendon 20/48 units/composition. Confirm the remaining inherited
-   cartridge assortment and strengths; do not use vial variants as substitutes.
+1. Verify/expose the existing cartridge product-form marker in the public WaWi
+   catalogue and release the correct products through the existing publication flow.
+   Do not create a parallel product or price table.
+2. Read strengths/composition from the approved real articles, not the retired
+   editorial preview catalogue. Do not use vial variants as substitutes.
 3. Verify backend support for a separate Peptidpen sales channel and Polish seller:
    approved cartridge discounts, no cold shipping, one free tube per cartridge,
    paid extra tubes, server tax/shipping/stock rules and public catalog visibility.

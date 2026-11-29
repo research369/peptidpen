@@ -10,7 +10,7 @@ export const faqs = [
     a: "Durch einen Klick wird die Verbindung zwischen den Kammern geöffnet. Das BAC-Wasser gelangt zum Forschungsprodukt und beides wird direkt in der Patrone vermischt.",
   },
   {
-    q: "Was enthält das Peptid-Pen Set für 49 €?",
+    q: "Was enthält das Peptid-Pen Set?",
     a: "Den wiederverwendbaren 369 Peptid-Pen, das Case und drei Pen-Nadeln. Die 369 Plug&Play Patrone wählst du separat aus.",
   },
   {

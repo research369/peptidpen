@@ -3,7 +3,7 @@ import PenSelectionLink from "./PenSelectionLink";
 
 export default function PenSystemBanner() {
   const { penProduct } = useProducts();
-  const penPrice = penProduct?.price ?? 49;
+  const penPrice = penProduct?.price;
 
   return (
     <section className="pen-system-section">
@@ -17,7 +17,7 @@ export default function PenSystemBanner() {
             </p>
             <div className="pen-price-card">
               <span>PEPTID-PEN SET</span>
-              <strong>{penPrice} €</strong>
+              <strong>{penPrice!==undefined ? `${penPrice} €` : "–"}</strong>
               <small>inklusive Case und 3 Pen-Nadeln</small>
             </div>
             <PenSelectionLink className="staging-light-button">PEPTID-PEN VORMERKEN</PenSelectionLink>

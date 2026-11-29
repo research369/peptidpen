@@ -54,7 +54,7 @@ export default function SchemaOrg() {
       ...(penProduct ? { offers: {
         "@type": "Offer",
         priceCurrency: "EUR",
-        price: penProduct?.price ?? 49,
+        price: penProduct?.price,
         availability: penProduct?.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
         url: `${config.shopBaseUrl}/product/forscherpen`,
       } } : {}),

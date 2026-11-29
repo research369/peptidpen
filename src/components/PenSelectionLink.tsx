@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import { addPreviewItem, readPreviewCart } from "../lib/previewCart";
 import { getCheckoutUrl } from "../lib/config";
+import { useProducts } from "../hooks/useProducts";
 
 export default function PenSelectionLink({ children, className }: { children: ReactNode; className?: string }) {
-  return <a href={getCheckoutUrl()} className={className} onClick={(event) => {
-    if (!readPreviewCart().some(item => item.id === "preview-pen") && !addPreviewItem("preview-pen", "369 Pen mit Case und 3 Pen-Nadeln")) event.preventDefault();
+  const {selections}=useProducts();
+  const pen=selections.find(item=>item.kind==="pen");
+  return <a href={getCheckoutUrl()} aria-disabled={!pen?.inStock} className={className} onClick={(event) => {
+    if (!pen?.inStock || (!readPreviewCart().some(item => item.id === pen.id) && !addPreviewItem(pen.id, pen.name))) event.preventDefault();
   }}>{children}</a>;
 }

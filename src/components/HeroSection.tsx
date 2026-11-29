@@ -3,7 +3,6 @@ import PenSelectionLink from "./PenSelectionLink";
 import CartLink from "./CartLink";
 import { useState } from "react";
 
-const FALLBACK_PEN_PRICE = 49;
 const PEN_IMAGES = [
   "https://www.369research.eu/products/peptidpen-case-1.png",
   "https://www.369research.eu/products/peptidpen-case-2.png",
@@ -13,7 +12,7 @@ const PEN_IMAGES = [
 export default function HeroSection() {
   const { penProduct, loading } = useProducts();
   const [activeImage, setActiveImage] = useState(0);
-  const penPrice = penProduct?.price ?? FALLBACK_PEN_PRICE;
+  const penPrice = penProduct?.price;
 
   return (
     <section className="staging-hero">
@@ -56,7 +55,7 @@ export default function HeroSection() {
               <img src={PEN_IMAGES[activeImage]} alt="369 Research Peptid-Pen mit Case und Zubehör" />
               <div className="staging-product-caption">
                 <span>PEPTID-PEN SET</span>
-                <strong>{loading ? "49 €" : `${penPrice} €`}</strong>
+                <strong>{loading ? "…" : penPrice!==undefined ? `${penPrice} €` : "–"}</strong>
                 <small>INKLUSIVE CASE UND 3 PEN-NADELN</small>
               </div>
             </PenSelectionLink>

@@ -9,7 +9,7 @@
 
 import { config } from "./config";
 import { publicTrpcQuery } from "./publicTrpc";
-import { isPlugPlayEligible } from "./plugPlayConfig";
+import { isWawiCartridge } from "./wawiCatalog";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -20,6 +20,8 @@ export interface ProductVariant {
   dosage?: string;
   stock?: number;
   inStock?: boolean;
+  articleId?: number;
+  hidden?: boolean;
 }
 
 export interface ShopProduct {
@@ -44,6 +46,7 @@ export interface ShopProduct {
   stock: number;
   inStock: boolean;
   variants: ProductVariant[] | null;
+  masterArticleId?: number;
   // Computed
   plugPlayPrice: number;
   isPlugPlayEligible: boolean;
@@ -61,7 +64,8 @@ async function trpcQuery<T>(
 // ─── Products API ─────────────────────────────────────────────────────────────
 
 /**
- * Lädt alle Shop-Produkte und filtert auf Plug&Play-fähige Produkte.
+ * Lädt ausschließlich ausdrücklich als Plug&Play Patronen kategorisierte Produkte.
+ * Allgemeine Peptide und eine optionale Aufbereitung qualifizieren sich nicht.
  * Verwendet ausschließlich den festen Produkt-/Variantenpreis aus der WaWi.
  * Es gibt keinen pauschalen Patronen-Aufpreis.
  */
@@ -69,7 +73,7 @@ export async function fetchPlugPlayProducts(): Promise<ShopProduct[]> {
   const raw = await trpcQuery<ShopProduct[]>("article.shopProducts");
 
   return raw
-    .filter((p) => isPlugPlayEligible(p))
+    .filter(isWawiCartridge)
     .map((p) => ({
       ...p,
       isPlugPlayEligible: true,
