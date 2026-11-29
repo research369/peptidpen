@@ -51,7 +51,7 @@ jobs:
         if: github.ref != 'refs/heads/main'
         uses: netlify/actions/cli@3185065f4ab2f6df6f2ef41ee013626e1c02a426
         with:
-          args: deploy --dir=dist --functions=netlify/functions --no-build --message="Preview Deploy - ${{ github.sha }}"
+          args: deploy --dir=dist --functions=netlify/functions --no-build ${{ github.head_ref == 'feat/peptidpen-staging-plugplay-v2' && '--alias=peptidpen-staging' || '' }} --message="Preview Deploy - ${{ github.sha }}"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
