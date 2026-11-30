@@ -1,5 +1,25 @@
 # Peptidpen release gates — 29 November 2026
 
+## Checkout continuation, 30 November
+
+- Owner confirmed the new cartridges have not yet been entered in WaWi. Do not
+  treat their absent publication as a technical incident or ask for a price CSV.
+- Controlled German/English contact/delivery forms now have local validation,
+  confirmations, DHL station mapping and a functional local review action.
+  No contact/address persistence or transfer is enabled; order submit stays off.
+- Payment presentation is read from the current public mainshop configuration,
+  not a hardcoded bank/provider. Bank details are never fetched before an order.
+- Exact native lines reject duplicate stock demands and SKU-less ambiguous
+  variants; native request type includes required discountCode:null.
+- Backend draft PR research369/369-research-backend#53 proposes a bounded
+  anonymous read-only price preview reusing the native checkout engine under
+  PostgreSQL READ ONLY. No existing order/pricing/payment rules are changed.
+  It returns no order ID or bank/customer/internal data, and checkoutEnabled:false.
+  Pen-only verification first; cartridges fail closed until their new sales
+  profile is verified. The endpoint is NOT deployed or called by this preview.
+- Local frontend build/lint and 27 tests pass. Backend integration regression
+  runs only against disposable CI PostgreSQL, never the live database.
+
 ## Binding owner correction, 29 November
 
 - WaWi is the only source of article references, names, variants, prices and stock.

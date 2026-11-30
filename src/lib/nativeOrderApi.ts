@@ -6,7 +6,7 @@ import type { NativeOrderTransport,NativeReceipt } from "./nativeCheckout";
 export const nativeOrderApi:NativeOrderTransport={
   create:async(input)=>{
     const response=await fetch(`${config.apiBaseUrl}/api/trpc/order.create`,{
-      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({json:input}),
+      method:"POST",credentials:"omit",headers:{"Content-Type":"application/json"},body:JSON.stringify({json:input}),signal:AbortSignal.timeout(20000),
     });
     if(!response.ok)throw Error(`ORDER_SERVICE_${response.status}`);
     const payload=await response.json();

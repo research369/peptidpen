@@ -5,9 +5,14 @@
 import type { WawiSelection } from "./wawiCatalog";
 export function buildNativeOrderLines(items:Array<{id:string;quantity:number}>,catalog:WawiSelection[]):NativeCheckoutRequest["items"] {
   if(items.length===0)throw Error("EMPTY_SELECTION");
+  const seen=new Set<string>();
   return items.map(item=>{
     const product=catalog.find(product=>product.id===item.id);
-    if(!product||!product.inStock||!Number.isSafeInteger(item.quantity)||item.quantity<1||item.quantity>product.stock)throw Error("SELECTION_UNAVAILABLE");
+    if(seen.has(item.id))throw Error("DUPLICATE_SELECTION");
+    seen.add(item.id);
+    if(!product||!product.inStock||!Number.isSafeInteger(item.quantity)||item.quantity<1||!Number.isSafeInteger(product.stock)||item.quantity>product.stock
+      ||!Number.isFinite(product.price)||product.price<=0||!product.shopProductId?.trim()
+      ||(product.dosage&&!product.sku))throw Error("SELECTION_UNAVAILABLE");
     return {name:product.name,dosage:product.dosage,variant:product.dosage,price:product.price,quantity:item.quantity,
       type:product.kind==="pen"?"accessory":"peptide",shopProductId:product.sku||product.shopProductId,
       // A separately priced WaWi cartridge is NOT the legacy +15 preparation option.
@@ -20,7 +25,7 @@ export interface NativeCheckoutRequest {
   communicationLanguage:"de"|"en";
   items:Array<{name:string;dosage:string;variant:string;price:number;quantity:number;type:string;shopProductId:string;isPlugPlay:boolean;isNasalSpray:boolean;isNasalDiySet:boolean}>;
   customer:{firstName:string;lastName:string;email:string;phone:string;street:string;houseNumber:string;zip:string;city:string;country:string;company?:string;deliveryType:"home"|"packstation"|"postfiliale";dhlPostNumber?:string};
-  subtotal:number;discount:number;shipping:number;shippingCountry:string;total:number;
+  subtotal:number;discount:number;discountCode:null;shipping:number;shippingCountry:string;total:number;
   paymentMethod:"SEPA";
   date:string;
 }

@@ -3,6 +3,7 @@ export async function publicTrpcQuery<T>(baseUrl: string, path: string, input?: 
   const url = new URL(`${baseUrl}/api/trpc/${path}`);
   if (input !== undefined) url.searchParams.set("input", JSON.stringify({ json: input }));
   const response = await fetch(url.toString(), {
+    credentials: "omit",
     headers: { "Content-Type": "application/json" },
     signal: AbortSignal.timeout(8000),
   });
