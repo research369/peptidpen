@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import {buildPreviewRequest,requestPricePreview,type PricePreview} from "../lib/pricePreview";
+import {toNativeCustomer} from "../lib/checkoutForm";
 import { readPreviewCart, setPreviewCart, addPreviewItem, freeTravelTubeCount } from "../lib/previewCart";
 import { useProducts } from "../hooks/useProducts";
 
@@ -26,6 +28,18 @@ export default function Checkout({english=false}:{english?:boolean}) {
   const [issues,setIssues]=useState<FormIssue[]>([]);
   const [reviewed,setReviewed]=useState(false);
   const [reviewAttempted,setReviewAttempted]=useState(false);
+  const [quote,setQuote]=useState<PricePreview|null>(null);
+  const [quoteLoading,setQuoteLoading]=useState(false);
+  const [quoteError,setQuoteError]=useState(false);
+  const revision=useRef(0);
+  function invalidateQuote(){revision.current++;setQuote(null);setQuoteLoading(false);setQuoteError(false);}
+  useEffect(()=>{revision.current++;setQuote(null);setQuoteLoading(false);setQuoteError(false);},[selections,english]);
+  useEffect(()=>()=>{revision.current++;},[]);
+  useEffect(()=>{
+    if(!quote)return;
+    const timer=setTimeout(()=>{revision.current++;setQuote(null);},Math.max(0,Date.parse(quote.expiresAt)-Date.now()));
+    return ()=>clearTimeout(timer);
+  },[quote]);
   const [bank,setBank]=useState<BankTransferPresentation|null>(null);
   const [bankLoading,setBankLoading]=useState(true);
   const delivery=form.deliveryType;
@@ -39,6 +53,7 @@ export default function Checkout({english=false}:{english?:boolean}) {
     return ()=>{active=false;};
   },[]);
   function update<K extends keyof CheckoutForm>(key:K,value:CheckoutForm[K]) {
+    invalidateQuote();
     setForm(previous=>({...previous,[key]:value,
       ...(["street","houseNumber","zip","city","country","deliveryType","stationNumber","dhlPostNumber"].includes(key)?{addressConfirmed:false}:{}),
       ...(key==="country"&&value!=="DE"?{deliveryType:"home" as const}:{})}));
@@ -50,15 +65,24 @@ export default function Checkout({english=false}:{english?:boolean}) {
     firstName:t("Vorname","First name"),lastName:t("Nachname","Last name"),email:t("E-Mail","Email"),phone:t("Telefon","Phone"),street:t("Straße","Street"),houseNumber:t("Hausnummer","House number"),zip:t("Postleitzahl","Postal code"),city:t("Ort","City"),country:t("Land","Country"),company:t("Firma","Company"),stationNumber:t("Stationsnummer","Station number"),dhlPostNumber:t("DHL Postnummer","DHL customer number"),
     adult:t("Mindestalter bestätigen","Confirm minimum age"),research:t("Forschungszweck bestätigen","Confirm research purpose"),addressConfirmed:t("Adresse bestätigen","Confirm address"),terms:t("Bestellhinweise bestätigen","Confirm ordering information"),deliveryType:t("Lieferart","Delivery type"),
   };
-  const review=()=>{
+  const review=async()=>{
     const next=validateCheckoutForm(form);setIssues(next);setReviewAttempted(true);setReviewed(next.length===0&&allAvailable);
     if(next.length)document.getElementById("checkout-"+next[0].field)?.focus();
+    if(next.length||!allAvailable||!config.pricePreviewEnabled)return;
+    const current=++revision.current;setQuote(null);setQuoteError(false);setQuoteLoading(true);
+    try {
+      const input=buildPreviewRequest(items,selections,toNativeCustomer(form),english?"en":"de");
+      const result=await requestPricePreview(config.apiBaseUrl,input);
+      if(current===revision.current)setQuote(result);
+    }catch{if(current===revision.current)setQuoteError(true);}
+    finally{if(current===revision.current)setQuoteLoading(false);}
   };
   const updateQuantity = (id:string, quantity:number) => {
+    invalidateQuote();
     const next = items.map(i=>i.id===id?{...i,quantity:Math.min(99,Math.max(0,Math.floor(quantity)||0))}:i).filter(i=>i.quantity>0);
     setItems(next);setPreviewCart(next);setReviewed(false);setReviewAttempted(false);
   };
-  const add = (id:string,name:string) => { addPreviewItem(id,name);setItems(readPreviewCart());setReviewed(false);setReviewAttempted(false); };
+  const add = (id:string,name:string) => { invalidateQuote();addPreviewItem(id,name);setItems(readPreviewCart());setReviewed(false);setReviewAttempted(false); };
   const field = (name:TextField,label:string,type="text",autoComplete?:string) => <label className="checkout-v2-field"><span>{label}</span><input id={"checkout-"+name} name={name} type={type} autoComplete={autoComplete} maxLength={name==="email"?254:180} value={form[name]} onChange={e=>update(name,e.target.value)} aria-invalid={issues.some(i=>i.field===name)} /></label>;
   return <main className="checkout-v2-shell">
     <div className="checkout-v2-wrap"><a href={withAttribution(`${home}#produkte`)} className="checkout-v2-back">{t("Zurück zur Auswahl","Back to selection")}</a>
@@ -66,7 +90,7 @@ export default function Checkout({english=false}:{english?:boolean}) {
       <header className="checkout-v2-header"><div><p>369 Research · Checkout</p><h1>{t("Präzise. Ruhig.","Your selection.")}<br /><span>{t("Schritt für Schritt.","Step by step.")}</span></h1></div>
         <div className="checkout-v2-steps"><span className="active"><i>1</i>{t("Auswahl","Selection")}</span><span><i>2</i>{t("Lieferung","Delivery")}</span><span><i>3</i>{t("Abschluss","Review")}</span></div>
       </header>
-      <div className="checkout-v2-info mb-6" role="status"><p><strong>{t("Checkout-Vorschau – noch nicht bestellbar.","Checkout preview — ordering is not yet available.")}</strong> {t("Produktauswahl und Preise werden zentral geladen. Der Bestellabschluss wird noch geprüft. Es werden keine Bestellungen angelegt, keine Zahlungen ausgelöst und keine Formulardaten übertragen.","Products and prices are loaded centrally. Order completion is still being reviewed. No orders are created, no payments are initiated and no form data is transmitted.")}</p></div>
+      <div className="checkout-v2-info mb-6" role="status"><p><strong>{t("Checkout-Vorschau – noch nicht bestellbar.","Checkout preview — ordering is not yet available.")}</strong> {t("Produktauswahl und Preise werden zentral geladen. Der Bestellabschluss wird noch geprüft. Es werden keine Bestellungen angelegt, keine Zahlungen ausgelöst und ohne deine Aktion keine Formulardaten übertragen.","Products and prices are loaded centrally. Order completion is still being reviewed. No orders are created, no payments are initiated and form data is not transmitted without your action.")}</p></div>
       <div className="checkout-v2-grid"><div className="checkout-v2-main">
         <section className="checkout-v2-card"><div className="checkout-v2-section-title"><div><h2>{t("Deine Kontaktdaten","Your contact details")}</h2></div></div>
           <div className="checkout-v2-fields">{field("firstName",t("Vorname","First name"),"text","given-name")}{field("lastName",t("Nachname","Last name"),"text","family-name")}{field("email",t("E-Mail","Email"),"email","email")}{field("phone",t("Telefon","Phone"),"tel","tel")}</div>
@@ -90,7 +114,10 @@ export default function Checkout({english=false}:{english?:boolean}) {
           {issues.length>0&&<div role="alert" className="mt-5 p-4 border border-red-300 rounded-lg"><p>{t("Bitte prüfe diese Angaben:","Please check these details:")}</p><ul className="list-disc pl-5">{issues.map(i=><li key={i.field+i.code}><a className="underline" href={"#checkout-"+i.field}>{fieldNames[i.field]}</a></li>)}</ul></div>}
           {reviewAttempted&&!allAvailable&&<p role="alert" className="mt-4">{t("Bitte wähle verfügbare Artikel in der gewünschten Menge aus.","Please select available products in the requested quantity.")}</p>}
           {reviewed&&<p role="status" className="mt-5 p-4 bg-blue-50 rounded-lg">{t("Deine Angaben sind lokal geprüft. Für die Bestellung fehlen noch die verbindliche Preisprüfung und die Freigabe des Bestellabschlusses.","Your details have passed the local check. Ordering still requires authoritative price validation and checkout release.")}</p>}
-          <button type="button" onClick={review} className="staging-outline-button w-full mt-6">{t("Angaben prüfen","Check details")}</button>
+          {config.pricePreviewEnabled&&<p className="text-sm mt-5">{t("Mit „Preis & Versand prüfen“ sendest du deine Kontakt- und Lieferdaten zur Berechnung an unseren Shop. Es entsteht keine Bestellung.","By selecting “Check price & delivery”, you send your contact and delivery details to our shop for calculation. No order is created.")}</p>}
+          {quoteError&&<p role="alert" className="mt-4">{t("Preis und Versand konnten nicht geprüft werden. Bitte versuche es erneut.","Price and delivery could not be checked. Please try again.")}</p>}
+          {quote&&<p role="status" className="mt-4">{quote.addressNeedsConfirmation?t("Bitte prüfe deine Lieferadresse erneut.","Please check your delivery address again."):t("Preis und Versand geprüft. Noch keine Bestellung.","Price and delivery checked. No order has been created.")}</p>}
+          <button type="button" onClick={review} disabled={quoteLoading} className="staging-outline-button w-full mt-6">{quoteLoading?t("Wird geprüft …","Checking …"):config.pricePreviewEnabled?t("Preis & Versand prüfen","Check price & delivery"):t("Angaben prüfen","Check details")}</button>
           <button type="button" disabled className="checkout-v2-cta w-full mt-6">{t("Bestellstart folgt","Ordering coming soon")}</button>
         </section>
       </div>
@@ -99,8 +126,8 @@ export default function Checkout({english=false}:{english?:boolean}) {
         <div className="checkout-v2-lines">{items.length===0?<p>{t("Noch keine Produkte ausgewählt. ","No products selected yet. ")}<a href={`${home}#produkte`} className="underline">{t("Auswahl entdecken","Explore products")}</a></p>:items.map(item=>{const product=selections.find(product=>product.id===item.id);return <div key={item.id}><div><strong>{product?.name??t("Produktauswahl wird geprüft","Checking product selection")}</strong><small>{product?`${euro(product.price)} ${t("pro Stück","each")} · ${euro(product.price*item.quantity)}`:t("Preis wird geprüft","Checking price")}</small>{product&&(!product.inStock||item.quantity>product.stock)&&<p className="text-red-700 text-sm">{t("Die gewünschte Menge ist derzeit nicht verfügbar.","The requested quantity is currently unavailable.")}</p>}<label className="block mt-2 text-sm">{t("Menge ","Quantity ")}<input className="w-16 border rounded p-1" type="number" min="0" max={product?Math.min(99,product.stock):99} value={item.quantity} onChange={e=>updateQuantity(item.id,Number(e.target.value))} /></label></div><button type="button" aria-label={`${product?.name??t("Artikel","Item")} ${t("entfernen","remove")}`} onClick={()=>updateQuantity(item.id,0)}>{t("Entfernen","Remove")}</button></div>;})}</div>
         {freeTubes>0 && <div className="checkout-v2-info mb-5"><p><strong>{freeTubes}{t(" × 369 Travel Tube · kostenlos"," × 369 Travel Tube · free")}</strong><br />{t("Eine pro 369 Plug&Play Patrone. Schützt deine Patrone beim Versand.","One per 369 Plug&Play Patrone. Protects your cartridge during shipping.")}</p></div>}
         {pen?.inStock&&!items.some(i=>i.id===pen.id)&&<button className="staging-outline-button w-full mb-3" onClick={()=>add(pen.id,pen.name)}>{t("369 Pen ergänzen · ","Add the 369 Pen · ")}{euro(pen.price)}</button>}
-        <div className="checkout-v2-totals"><p><span>{t("Warenwert","Items subtotal")}</span><span>{allPriced?euro(subtotal):"–"}</span></p>{discountPercent>0 && <p><span>{t("Rabattstaffel der Auswahl","Selection discount tier")}</span><span>{discountPercent} %</span></p>}<p><span>{t("Versand","Shipping")}</span><span>{t("wird geprüft","Under review")}</span></p><p className="total"><span>{t("Gesamt","Total")}</span><b>–</b></p></div>
-        <div className="checkout-v2-summary-trust"><p>{t("Die Vorschau speichert nur deine Produktauswahl auf diesem Gerät. Kontakt- und Adressdaten werden hier nicht gespeichert oder gesendet.","The preview only stores your product selection on this device. Contact and address details are not stored or sent.")}</p></div>
+        <div className="checkout-v2-totals"><p><span>{t("Warenwert","Items subtotal")}</span><span>{quote?euro(quote.subtotal):allPriced?euro(subtotal):"–"}</span></p>{discountPercent>0 && <p><span>{t("Rabattstaffel der Auswahl","Selection discount tier")}</span><span>{discountPercent} %</span></p>}{quote&&quote.discount>0&&<p><span>{t("Rabatt","Discount")}</span><span>−{euro(quote.discount)}</span></p>}<p><span>{t("Versand","Shipping")}</span><span>{quote?euro(quote.shipping):t("wird geprüft","Under review")}</span></p><p className="total"><span>{t("Gesamt","Total")}</span><b>{quote?euro(quote.total):"–"}</b></p></div>
+        <div className="checkout-v2-summary-trust"><p>{t("Die Vorschau speichert nur deine Produktauswahl auf diesem Gerät. Kontakt- und Adressdaten werden nicht im Browser gespeichert. Nur bei freigeschalteter Preisprüfung und deinem Klick werden sie zur Berechnung an unseren Shop gesendet.","The preview only stores your product selection on this device. Contact and address details are not stored in the browser. Only when price checking is enabled and you click to check are they sent to our shop for calculation.")}</p></div>
       </aside></div>
     </div>
   </main>;

@@ -46,7 +46,9 @@ export default function Datenschutz() {
               Diese Vorschau enthält einen Produktkatalog und einen noch nicht freigeschalteten Checkout.
               Es werden hier keine Bestellungen oder Zahlungen verarbeitet. Kontakt- und Adressfelder
               bleiben nur während der geöffneten Vorschau im Arbeitsspeicher des Browsers; sie werden
-              nicht durch die Anwendung gespeichert oder übertragen. Die vorgemerkte Produktauswahl
+              nicht im Browser gespeichert. Sofern die Preisprüfung freigeschaltet ist, werden sie
+              ausschließlich nach Klick auf „Preis & Versand prüfen“ an unseren Shop zur Berechnung
+              übertragen. Dabei werden keine Bestellung und keine Zahlung angelegt. Die vorgemerkte Produktauswahl
               wird im lokalen Speicher dieses Geräts hinterlegt und kann im Checkout entfernt werden.
             </p>
             <p className="mt-3">

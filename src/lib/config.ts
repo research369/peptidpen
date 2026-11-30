@@ -8,6 +8,8 @@
  */
 
 export const config = {
+  /** Enable only after backend PR #53 is reviewed and deployed. Never enables ordering. */
+  pricePreviewEnabled: import.meta.env.VITE_PRICE_PREVIEW_ENABLED === "true",
   /** Basis-URL des Railway-Backends */
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL as string,
 

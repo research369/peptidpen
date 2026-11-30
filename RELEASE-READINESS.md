@@ -101,3 +101,11 @@ Production stays unchanged. PR #2 remains draft until preview review and commerc
 
 The owner-supplied Europe-first headline remains in the preview; substantiate
 the market claim or approve neutral wording before production release.
+# 30 November: client price-preview adapter prepared, default off
+
+Checkout can request the read-only `order.peptidpenPreview` endpoint after explicit action and successful local validation. Only exact catalogue references, quantities, language and native customer fields are posted, with credentials omitted. No order endpoint is called. Contact/address transfer notices are updated in German and English before activation.
+
+The response is whitelisted and checked for exact references/quantities, currency, cents arithmetic, line subtotal, expiry and `checkoutEnabled:false`. Form/cart/catalogue changes discard the result; older in-flight responses are ignored. Expiry clears totals. Failure never uses guessed totals, retries automatically or starts an order. Prices are not reservations or binding quotes.
+
+`VITE_PRICE_PREVIEW_ENABLED` defaults false. Backend PR #53 remains draft/unmerged; no backend deployment or production checkout activation was performed in this step. After backend review/deployment, enable only in staging, verify the complete UI and read-only request, then consider production separately. New cartridge commercial profile and WaWi entries remain unreleased. Existing sales gates below still apply. Thirty unit/contract tests, lint and build pass locally.
+
