@@ -25,3 +25,11 @@ test('transport is one anonymous POST, no order endpoint or automatic retry',asy
     await assert.rejects(requestPricePreview('https://example.test',request));assert.equal(calls,2);
   }finally{globalThis.fetch=original;}
 });
+test('cartridge preview requires matching server tube count and exact approved tier, never inferred gifts or stacked discounts',()=>{
+  const cartridgeRequest={...request,items:[{reference:'cartridge-sku',quantity:5}]};
+  const quote={...result(),subtotal:400,discount:60,total:348,freeTravelTubeCount:5,discountPercent:15,items:[{shopProductId:'cartridge-sku',name:'369 Plug&Play Patrone',price:80,quantity:5}]};
+  assert.equal(parsePricePreview(quote,cartridgeRequest,Date.now(),5).freeTravelTubeCount,5);
+  for(const patch of [{freeTravelTubeCount:4},{freeTravelTubeCount:6},{freeTravelTubeCount:1.5},{discountPercent:20},{discount:80,total:328},{freeTravelTubeCount:undefined,discountPercent:undefined}])assert.throws(()=>parsePricePreview({...quote,...patch},cartridgeRequest,Date.now(),5));
+  assert.throws(()=>parsePricePreview(quote,cartridgeRequest,Date.now(),0));
+  assert.equal(parsePricePreview(result(),request,Date.now(),0).freeTravelTubeCount,undefined);
+});

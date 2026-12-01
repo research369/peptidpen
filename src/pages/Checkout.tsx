@@ -72,7 +72,7 @@ export default function Checkout({english=false}:{english?:boolean}) {
     const current=++revision.current;setQuote(null);setQuoteError(false);setQuoteLoading(true);
     try {
       const input=buildPreviewRequest(items,selections,toNativeCustomer(form),english?"en":"de");
-      const result=await requestPricePreview(config.apiBaseUrl,input);
+      const result=await requestPricePreview(config.apiBaseUrl,input,freeTubes);
       if(current===revision.current)setQuote(result);
     }catch{if(current===revision.current)setQuoteError(true);}
     finally{if(current===revision.current)setQuoteLoading(false);}
