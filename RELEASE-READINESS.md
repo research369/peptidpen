@@ -1,5 +1,13 @@
 # Peptidpen release gates — 29 November 2026
 
+## Current checkpoint — 1 December 2026
+
+- Backend PR #53 merged as `2ffb267` after all five CI workflows passed, including all 17 isolated fixture jobs. Railway deployment `e950acd8-c4e3-4ce4-bccf-989987a28253` reached SUCCESS.
+- Live anonymous, read-only price preview with synthetic data returns Pen 49 EUR + German shipping 8 EUR = 57 EUR, exact public reference `forscherpen`, approved staging CORS origin and `checkoutEnabled:false`. No order or payment endpoint was called.
+- Native SKU/public shop-ID response bridge is verified before mapping; existing native checkout/stock/payment behaviour remains unchanged. Regression fixture setup was aligned with existing main migrations and exact scoped grants, without changing production permissions.
+- Enable the frontend price preview only for the existing stable staging PR branch in GitHub build configuration. Production/main explicitly keeps it off. Form/address transfer requires the user's explicit check action; no browser persistence. All order submission remains disabled.
+- Earlier dated checkpoints below are history, not current deployment status. WaWi cartridge articles and their new commercial profile remain unreleased; do not infer them from ordinary peptides or legacy preparation options.
+
 ## Checkout continuation, 30 November
 
 - Owner confirmed the new cartridges have not yet been entered in WaWi. Do not

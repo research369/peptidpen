@@ -25,6 +25,9 @@ jobs:
         run: npm run build
         env:
           PEPTIDPEN_PREVIEW: ${{ github.ref != 'refs/heads/main' }}
+          # Read-only calculation only on the approved stable staging branch.
+          # Main/production keeps this off; ordering remains separately locked.
+          VITE_PRICE_PREVIEW_ENABLED: ${{ github.event_name == 'pull_request' && github.head_ref == 'feat/peptidpen-staging-plugplay-v2' && 'true' || 'false' }}
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           VITE_SHOP_BASE_URL: ${{ secrets.VITE_SHOP_BASE_URL }}
           VITE_SITE_URL: ${{ secrets.VITE_SITE_URL }}
