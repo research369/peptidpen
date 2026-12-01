@@ -1,62 +1,32 @@
-/**
- * useProducts.ts
- * 
- * React Hook für alle Produktdaten.
- * Lädt Plug&Play-Produkte und Pen-Preis parallel aus der API.
- */
-
 import { useState, useEffect } from "react";
-import { fetchPlugPlayProducts, fetchPenProduct, type ShopProduct } from "../lib/api";
-import { FALLBACK_PRODUCTS, FALLBACK_PEN } from "../lib/fallbackProducts";
+import { fetchPlugPlayProducts, fetchPenProduct } from "../lib/api";
+import { toWawiSelections } from "../lib/wawiCatalog";
+import { registerWawiSelections } from "../lib/previewCart";
 
-interface UseProductsResult {
-  products: ShopProduct[];
-  penProduct: ShopProduct | null;
-  loading: boolean;
-  error: string | null;
-  usingFallback: boolean;
+async function fetchCatalog() {
+  const [products, penProduct] = await Promise.all([fetchPlugPlayProducts(),fetchPenProduct()]);
+  const selections = toWawiSelections(products,penProduct);
+  registerWawiSelections(selections);
+  return { products,penProduct,selections };
 }
-
-export function useProducts(): UseProductsResult {
-  const [products, setProducts] = useState<ShopProduct[]>([]);
-  const [penProduct, setPenProduct] = useState<ShopProduct | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [usingFallback, setUsingFallback] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const [prods, pen] = await Promise.all([
-          fetchPlugPlayProducts(),
-          fetchPenProduct(),
-        ]);
-        if (!cancelled) {
-          if (prods && prods.length > 0) {
-            setProducts(prods);
-          } else {
-            setProducts(FALLBACK_PRODUCTS as unknown as ShopProduct[]);
-            setUsingFallback(true);
-          }
-          setPenProduct(pen ?? (FALLBACK_PEN as unknown as ShopProduct));
-        }
-      } catch (_err) {
-        if (!cancelled) {
-          // API nicht erreichbar — Fallback-Daten verwenden (transparent)
-          setProducts(FALLBACK_PRODUCTS as unknown as ShopProduct[]);
-          setPenProduct(FALLBACK_PEN as unknown as ShopProduct);
-          setUsingFallback(true);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    load();
-    return () => { cancelled = true; };
-  }, []);
-
-  return { products, penProduct, loading, error, usingFallback };
+let request: ReturnType<typeof fetchCatalog> | null = null;
+let loadedAt = 0;
+function loadCatalog() {
+  if (!request || Date.now()-loadedAt>60_000) {
+    loadedAt=Date.now();
+    request=fetchCatalog().catch(error=>{request=null;throw error;});
+  }
+  return request;
+}
+export function useProducts() {
+  const [catalog,setCatalog] = useState<Awaited<ReturnType<typeof fetchCatalog>>>({products:[],penProduct:null,selections:[]});
+  const [loading,setLoading] = useState(true);
+  const [error,setError] = useState<string|null>(null);
+  useEffect(()=>{
+    let active=true;
+    loadCatalog().then(result=>{if(active){setCatalog(result);setLoading(false);}})
+      .catch(()=>{if(active){setError("Die Produktauswahl ist gerade nicht erreichbar. Bitte lade die Seite erneut.");setLoading(false);}});
+    return ()=>{active=false;};
+  },[]);
+  return {...catalog,loading,error};
 }

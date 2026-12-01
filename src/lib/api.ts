@@ -8,7 +8,8 @@
  */
 
 import { config } from "./config";
-import { isPlugPlayEligible } from "./plugPlayConfig";
+import { publicTrpcQuery } from "./publicTrpc";
+import { isWawiCartridge } from "./wawiCatalog";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -19,6 +20,8 @@ export interface ProductVariant {
   dosage?: string;
   stock?: number;
   inStock?: boolean;
+  articleId?: number;
+  hidden?: boolean;
 }
 
 export interface ShopProduct {
@@ -43,6 +46,7 @@ export interface ShopProduct {
   stock: number;
   inStock: boolean;
   variants: ProductVariant[] | null;
+  masterArticleId?: number;
   // Computed
   plugPlayPrice: number;
   isPlugPlayEligible: boolean;
@@ -54,39 +58,30 @@ async function trpcQuery<T>(
   path: string,
   input?: Record<string, unknown>
 ): Promise<T> {
-  const url = new URL(
-    `${config.apiBaseUrl}/api/trpc/${path}`
-  );
-  if (input) {
-    url.searchParams.set("input", JSON.stringify(input));
-  }
-  const res = await fetch(url.toString(), {
-    headers: { "Content-Type": "application/json" },
-  });
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
-  const json = await res.json();
-  return json.result?.data?.json as T;
+  return publicTrpcQuery<T>(config.apiBaseUrl, path, input);
 }
 
 // ─── Products API ─────────────────────────────────────────────────────────────
 
 /**
- * Lädt alle Shop-Produkte und filtert auf Plug&Play-fähige Produkte.
- * Berechnet den Patronenpreis dynamisch (Basispreis + Aufpreis aus config).
+ * Lädt ausschließlich ausdrücklich als Plug&Play Patronen kategorisierte Produkte.
+ * Allgemeine Peptide und eine optionale Aufbereitung qualifizieren sich nicht.
+ * Verwendet ausschließlich den festen Produkt-/Variantenpreis aus der WaWi.
+ * Es gibt keinen pauschalen Patronen-Aufpreis.
  */
 export async function fetchPlugPlayProducts(): Promise<ShopProduct[]> {
   const raw = await trpcQuery<ShopProduct[]>("article.shopProducts");
 
   return raw
-    .filter((p) => isPlugPlayEligible(p))
+    .filter(isWawiCartridge)
     .map((p) => ({
       ...p,
       isPlugPlayEligible: true,
-      // Günstigste Variante als Basispreis, sonst Produktpreis
+      // Günstigster verbindlicher WaWi-Preis, ohne lokalen Aufschlag.
       plugPlayPrice:
         (p.variants && p.variants.length > 0
           ? Math.min(...p.variants.map((v) => v.price))
-          : p.price) + config.plugplaySurcharge,
+          : p.price),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

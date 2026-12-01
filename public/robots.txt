@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.peptidpen.de/sitemap.xml
+Sitemap: https://peptidpen.de/sitemap.xml
